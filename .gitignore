@@ -16,5 +16,7 @@ data/
 *.duckdb
 logs/
 
-# dbt generated file
+# dbt generated files
 .user.yml
+docs/
+pages/

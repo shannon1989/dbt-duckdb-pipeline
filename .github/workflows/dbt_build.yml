@@ -5,20 +5,65 @@ on:
   schedule:
     - cron: '17 6 * * 1'    # Mondays — the pipeline runs while you sleep
   workflow_dispatch:        # …and a manual Run button
+
 permissions:
   contents: write           # lets the workflow update the release
+  pages: write              # lets the workflow deploy to GitHub Pages
+  id-token: write           # required by actions/deploy-pages
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: uv run python scripts/download_data.py
-      - run: uv run dbt build --profiles-dir ../ci
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Download source data
+        run: uv run python scripts/download_data.py
+
+      - name: Build warehouse
+        run: uv run dbt build --profiles-dir ../ci
         working-directory: analytics
-      - run: |
+
+      - name: Generate dbt docs
+        run: uv run dbt docs generate --profiles-dir ../ci
+        working-directory: analytics
+
+      - name: Prepare GitHub Pages site
+        run: |
+          test -f analytics/target/index.html
+          test -d analytics/target/assets
+          test -d analytics/target/info_schema
+          rm -rf pages
+          mkdir -p pages
+          cp analytics/target/index.html pages/
+          cp -r analytics/target/assets pages/
+          cp -r analytics/target/info_schema pages/
+          touch pages/.nojekyll
+
+      - name: Publish warehouse release
+        run: |
           gh release create warehouse --notes "Warehouse — auto-built by dbt" || true
           gh release upload warehouse data/prod.duckdb --clobber
         env:
-          GH_TOKEN: ${{ github.token }} 
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
