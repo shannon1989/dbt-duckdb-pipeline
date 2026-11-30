@@ -1,0 +1,53 @@
+
+models:
+  - name: "job_postings"
+    description: "One row per job_postings scrape, with selected fields"
+    config:
+      persist_docs:
+        relation: true
+        columns: true
+    columns:
+      - name: "job_id"
+        description: "Unique identifier for the job posting"
+      - name: "job_title"
+        description: "Title of the job posting"
+      - name: "company_name"
+        description: "Name of the company offering the job"
+      - name: "job_location"
+        description: "Location of the job posting"
+      - name: "job_via"
+        description: "Platform or channel through which the job was posted"
+      - name: "job_schedule_type"
+        description: "Schedule type of the job"
+      - name: "job_work_from_home"
+        description: "Whether the job supports working from home"
+      - name: "search_date"
+        description: "Date on which the job posting was scraped"
+      - name: "search_term"
+        description: "Search term used to find the job posting"
+
+  - name: "jobs_per_month"
+    description: "Monthly count of job postings by role"
+    config:
+      persist_docs:
+        relation: true
+        columns: true
+    columns:
+      - name: "month"
+        description: "Month in which the job postings were scraped"
+      - name: "role"
+        description: "Search term used as the job role"
+      - name: "postings"
+        description: "Number of job postings for the role in the month"
+
+  - name: "top_locations"
+    description: "Top five German job locations by number of postings"
+    config:
+      persist_docs:
+        relation: true
+        columns: true
+    columns:
+      - name: "job_location"
+        description: "Location of the job posting"
+      - name: "postings"
+        description: "Number of job postings at the location"
