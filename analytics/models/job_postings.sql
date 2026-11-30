@@ -1,3 +1,5 @@
+{{ config(materialized='view') }}
+-- materialized='ephemeral': not materialize this model but will use it as a CTE in other models
 select
 	job_id,
 	job_title,
